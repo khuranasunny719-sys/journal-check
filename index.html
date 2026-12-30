@@ -7,7 +7,7 @@
 <meta property="og:title" content="Excel to Tally Journal XML · Free demo">
 <meta property="og:description" content="Check debit and credit, then download XML for Journal vouchers. Includes an Excel template and Hindi instructions.">
 <meta property="og:url" content="https://journal-check-inr.ksc-accounts-4903.chatgpt.site/"><meta property="og:type" content="website">
-</head>
+<meta property="og:image" content="https://journal-check-inr.ksc-accounts-4903.chatgpt.site/preview.png"></head>
 <body>
 <aside><div class="brand"><svg viewBox="0 0 36 36" width="36"><rect rx="10" width="36" height="36" fill="#63e3bd"/><path d="M10 10h16M10 17h8m-8 7h4m4-1 4 4 6-10" fill="none" stroke="#102832" stroke-width="2.7" stroke-linecap="round"/></svg>Journal Check</div>
 <nav>
@@ -17,6 +17,7 @@
 <button data-i="code" data-page="xml">Tally export</button>
 <small>RESOURCES</small>
 <a data-i="download" href="journal-template.xlsx" download>Excel template</a>
+<a data-i="book" href="try.html" target="_blank" rel="noopener">16s demo · हिंदी</a>
 <button data-i="book" id="guide">Quick guide</button>
 <button data-i="share" id="share">Share demo</button>
 </nav>
@@ -25,14 +26,14 @@
 </aside>
 <main>
 <header><span class="crumb">Workspace &nbsp; / &nbsp; <b id="page">Journal editor</b></span>
-<div class="row"><button id="new" data-i="plus">New journal</button><button id="import" class="primary" data-i="upload">Import Excel</button></div></header>
+<div class="row"><button disabled id="undo">↶ Undo</button><button disabled id="redo">↷ Redo</button><button id="new" data-i="plus">New journal</button><button id="import" class="primary" data-i="upload">Import Excel</button></div></header>
 <article>
 <div class="flex title"><div><h1 id="title">Journal entries</h1><div class="row"><span id="source">Sample journal</span><span id="size"></span></div></div>
 <div class="row"><button id="save" data-i="download">Save CSV</button><button class="primary" id="export" data-i="code">Export Tally XML</button></div></div>
 <div class="metrics">
 <div><div data-i="up">Total debit</div><b id="dr"></b></div>
 <div><div data-i="down">Total credit</div><b id="cr"></b></div>
-<div><div data-i="check">Balanced vouchers</div><b id="balanced"></b></div>
+<div><div data-i="check">Ready for XML</div><b id="balanced"></b></div>
 <div><div data-i="flag">Needs review</div><b id="issues"></b></div>
 </div>
 <div id="notice" role="status"></div>
@@ -40,7 +41,7 @@
 <div class="flex toolbar"><div class="tabs"><button id="all" class="selected">All entries</button><button id="only">Needs review <span id="badge"></span></button></div>
 <div class="row"><input id="search" aria-label="Search vouchers or ledgers" placeholder="Search voucher or ledger…"><button id="paste" data-i="paste">Paste Excel</button></div></div>
 <div class="scroll"><table id="grid"></table></div>
-<div class="flex bottom"><button id="add" data-i="plus">Add row</button><span id="range"></span><div class="row"><button id="prev">‹</button><button id="next">›</button></div></div>
+<div class="flex bottom"><button id="add" data-i="plus">Add row</button><button id="errorCsv" hidden>Download issues ↓</button><span id="range"></span><div class="row"><button id="prev">‹</button><button id="next">›</button></div></div>
 </div>
 <div class="flex footer"><span>INR · Journal vouchers only</span><a href="https://github.com/khuranasunny719-sys/journal-check" target="_blank" rel="noreferrer">Open source on GitHub ↗</a></div>
 </article></main>

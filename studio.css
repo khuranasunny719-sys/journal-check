@@ -55,3 +55,5 @@ dialog label{font-weight:600;font-size:13px}dialog select,dialog input{display:b
 @media(max-width:1080px){body{display:block}aside{padding:12px 3%;gap:8px}nav{display:flex;overflow:auto}nav small,.local,aside>a{display:none!important}aside a,aside button{white-space:nowrap;padding:8px;font-size:13px}.brand svg{width:28px}.brand{font-size:17px}article{padding-top:20px}}
 @media(max-width:700px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}.metrics>div{padding:10px}.metrics [data-i]{font-size:12px;gap:5px}.metrics b{margin-top:4px}.crumb{display:none}h1{font-size:24px}#search{flex:1;width:145px}.toolbar>.row{width:100%}#notice{flex-wrap:wrap}.toolbar,.bottom{padding:10px}.row{gap:6px}button{padding:8px 10px}header{padding:10px 3%}aside{gap:4px}}
 .ledger{min-width:170px}td input:not(:focus){text-overflow:ellipsis}td input:focus{box-shadow:0 0 0 3px #00796520}
+#errorCsv{background:#fff4de;color:#824818;border:0}
+@media(max-width:550px){header .row{gap:5px}header button{padding:7px;font-size:12px}header button svg{display:none}.bottom{gap:7px}#errorCsv{font-size:11px}}

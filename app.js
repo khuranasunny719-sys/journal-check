@@ -32,7 +32,7 @@ const sample=[
 const blank=()=>['','','','','','']
 const node=(tag,text)=>{const x=document.createElement(tag);x.textContent=text;return x}
 const quote=s=>'"'+s.replaceAll('"','""')+'"'
-const demoURL='https://journal-check-inr.ksc-accounts-4903.chatgpt.site/#demo'
+const demoURL='https://journal-check-inr.ksc-accounts-4903.chatgpt.site/try.html'
 let rows=[],dirty=false,review=false,only=false,start=0,visible=[],groups,byRow,issues,batch,origin
 const limit=50
 function download(name,content,type){
@@ -47,7 +47,7 @@ function modal(title,html){
 $('close').onclick=()=>$('modal').close()
 function load(data,label,protect=true){
  if(protect&&dirty&&!confirm('Replace your journal? Unsaved changes will be lost.'))return
- rows=data;dirty=protect;origin=label;$('source').textContent=label
+ clearHistory();rows=data;dirty=protect;origin=label;$('source').textContent=label
  $('modal').close();page(false)
 }
 window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}}
@@ -76,6 +76,7 @@ function evaluate(){
    }
    if(g.reason)issues.push(g)
  }
+ $('errorCsv').hidden=!issues.length
  $('size').textContent=rows.length+' rows · '+groups.size+' vouchers'
  $('dr').textContent=money(dr);$('cr').textContent=money(cr)
  $('balanced').textContent=(groups.size-issues.length)+' / '+groups.size
@@ -115,8 +116,12 @@ function paint(){
      input.value=v;input.title=v;input.setAttribute('aria-label',names[j]+' row '+(item+1));input.autocomplete='off'
      if(j===3||j===4)input.inputMode='decimal'
      if(j===1)input.placeholder='DD/MM/YYYY'
+     let edit=null
+     input.onblur=()=>{edit=null}
      input.oninput=()=>{
-       rows[item][j]=input.value;input.title=input.value;dirty=true
+       if(!edit){edit={i:item,before:rows[item].slice()};record(edit)}
+
+       rows[item][j]=input.value;edit.after=rows[item].slice();input.title=input.value;dirty=true
        evaluate()
        Array.from(body.rows).forEach((row,n)=>mark(row,byRow[slice[n]]))
      }
@@ -129,7 +134,7 @@ function paint(){
    if(review)b.onclick=()=>{page(false);start=Math.floor(g.rows[0]/limit)*limit;paint();$('grid').tBodies[0].rows[g.rows[0]%limit].cells[1].firstChild.focus()}
    else {
      b.innerHTML=icon('remove');b.setAttribute('aria-label','Remove row '+(item+1))
-     b.onclick=()=>{if(rows[item].some(Boolean)&&!confirm('Remove row '+(item+1)+'?'))return;rows.splice(item,1);dirty=true;refresh()}
+     b.onclick=()=>{if(rows[item].some(Boolean)&&!confirm('Remove row '+(item+1)+'?'))return;record({i:item,before:rows[item].slice(),after:null});rows.splice(item,1);dirty=true;refresh()}
    }
    tr.insertCell().append(b)
  })
@@ -159,7 +164,7 @@ $('next').onclick=()=>{start+=limit;paint()}
 $('only').onclick=()=>filter(true);$('all').onclick=()=>filter(false)
 $('search').oninput=()=>{start=0;paint()}
 $('new').onclick=()=>load([blank(),blank()],'New journal')
-$('add').onclick=()=>{const r=blank();r[1]=rows.at(-1)?.[1]||'';rows.push(r);dirty=true;page(false);start=Math.floor((rows.length-1)/limit)*limit;paint();$('grid').tBodies[0].lastChild.cells[1].firstChild.focus()}
+$('add').onclick=()=>{const r=blank();r[1]=rows.at(-1)?.[1]||'';record({i:rows.length,before:null,after:r.slice()});rows.push(r);dirty=true;page(false);start=Math.floor((rows.length-1)/limit)*limit;paint();$('grid').tBodies[0].lastChild.cells[1].firstChild.focus()}
 $('save').onclick=()=>{
  const safe=s=>quote(/^[=+@\-＝＋＠－]/.test(s.trim())?"'"+s:s)
  if(review){
@@ -242,7 +247,7 @@ function exportXML(){
    $('summary').textContent=origin+' · '+groups.size+' vouchers · Debit and credit '+money(batch.debit)+' each'
    $('xml').textContent=xml.slice(0,5000)+(xml.length>5000?'… (preview only)':'')
    $('get').onclick=()=>download('tally-journals.xml',xml,'application/xml;charset=utf-8')
- }catch(err){$('error').textContent=err.message;$('modal').showModal()}
+ }catch(err){modal('Check the journal','');$('error').textContent=err.message}
 }
 $('export').onclick=exportXML
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>b.dataset.page==='xml'?exportXML():page(b.dataset.page==='review'))
@@ -253,10 +258,43 @@ $('guide').onclick=()=>{
 $('share').onclick=()=>{
  modal('Share the sample','<p>Only the demo link is shared. Your journal stays private.</p><div class="row"><button id="copy">Copy link</button><a id="wa" target="_blank" rel="noreferrer">WhatsApp ↗</a><a id="li" target="_blank" rel="noreferrer">LinkedIn ↗</a></div><p id="link"></p>')
  $('link').textContent=demoURL
- $('wa').href='https://wa.me/?text='+encodeURIComponent('Try this free Excel to Tally Journal demo. No login needed. '+demoURL)
+ $('wa').href='https://wa.me/?text='+encodeURIComponent('Can you find the ₹50 journal mismatch? Try this free Excel to Tally demo. '+demoURL)
  $('li').href='https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(demoURL)
  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(demoURL);$('copy').textContent='Copied'}catch{$('error').textContent='Copy the link below.'}}
+}
+const backStack=[],forwardStack=[]
+function updateHistory(){
+ $('undo').disabled=!backStack.length
+ $('redo').disabled=!forwardStack.length
+}
+function clearHistory(){backStack.length=0;forwardStack.length=0;updateHistory()}
+function record(edit){
+ backStack.push(edit);if(backStack.length>80)backStack.shift()
+ forwardStack.length=0;updateHistory()
+}
+function restore(from,to,undo){
+ const edit=from.pop()
+ if(!edit)return
+ const old=undo?edit.after:edit.before,value=undo?edit.before:edit.after
+ rows.splice(edit.i,old?1:0,...(value?[value.slice()]:[]))
+ to.push(edit);dirty=true;updateHistory();page(false)
+ start=Math.floor(edit.i/limit)*limit;paint()
+ $('grid').tBodies[0].rows[edit.i%limit]?.scrollIntoView({block:'nearest'})
+}
+$('undo').onclick=()=>restore(backStack,forwardStack,true)
+$('redo').onclick=()=>restore(forwardStack,backStack,false)
+$('errorCsv').onclick=()=>{
+ const safe=v=>quote(/^[=+@\-＝＋＠－]/.test(v.trim())?"'"+v:v)
+ const lines=[['Editor row',...names,'Review reason']]
+ rows.forEach((r,i)=>{if(byRow[i].reason)lines.push([String(i+1),...r,byRow[i].reason])})
+ download('journal-issues.csv','\uFEFF'+lines.map(r=>r.map(safe).join(',')).join('\r\n'),'text/csv')
 }
 const initial=sample.map(r=>r.slice())
 if(location.hash==='#demo')initial[3][4]='4850'
 load(initial,'Sample journal',false)
+if(location.hash==='#practice'){
+ filter(true)
+ const target=$('grid').querySelector('[aria-label="Credit row 4"]')
+ target?.select()
+ target?.scrollIntoView({block:'center',inline:'center'})
+}

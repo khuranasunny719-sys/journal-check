@@ -1,12 +1,18 @@
 # Journal Check · Excel to Tally XML
 
+[![Find a ₹50 discrepancy in a power bill](preview.png)](https://journal-check-inr.ksc-accounts-4903.chatgpt.site/try.html)
+
+**[Watch the 16-second demo and try the ₹50 challenge](https://journal-check-inr.ksc-accounts-4903.chatgpt.site/try.html)** · [Join the public TallyPrime test](https://github.com/khuranasunny719-sys/journal-check/issues/1)
+
 **[Try a balanced Journal voucher](https://journal-check-inr.ksc-accounts-4903.chatgpt.site/#demo)** · [Excel template](journal-template.xlsx) · [Report a Tally test](https://github.com/khuranasunny719-sys/journal-check/issues/new?template=tally.md)
 
 ### Test it in a minute
 
 Open the [journal editor](https://journal-check-inr.ksc-accounts-4903.chatgpt.site/). The editable sample contains a ₹50 difference. Select **Needs review** and change the sample JV-102 credit from 4800 to 4850. Both totals should be ₹75,850. Only correct real entries against their original documents.
 
-The direct demo link above starts with all four vouchers balanced. Select **Export Tally XML** to inspect the XML before download. For an independent single-voucher test, use the Excel template. It contains JV001, with ₹12,500 debited to Rent Expense and credited to Rent Payable on 30 April 2026.
+The balanced journal link above starts with all four vouchers balanced. Select **Export Tally XML** to inspect the XML before download. For an independent single-voucher test, use the Excel template. It contains JV001, with ₹12,500 debited to Rent Expense and credited to Rent Payable on 30 April 2026.
+
+Use **Undo** and **Redo** to reverse or reapply up to 80 cell edits and row changes during the current session. Loading a new sheet clears the history. **Download issues** exports only the vouchers requiring review, with editor row numbers and a reason. The file includes your entries. Keep it private.
 
 ### Excel to Tally Journal XML (beta)
 
@@ -32,6 +38,6 @@ This is an arithmetic check. It cannot detect incorrect ledgers, missing transac
 
 Try the sample, then tell us which step was unclear or which export format you need. GitHub issues are public. Use invented examples only. Run **node test.js** with Node 18+ before contributing. Include a regression test for each fix.
 
-[Share the demo on WhatsApp](https://wa.me/?text=Excel%20journal%20ka%20total%20match%20hone%20par%20bhi%20do%20vouchers%20galat%20ho%20sakte%20hain.%20Journal%20Check%20mein%20Try%20sample%20dabao%20aur%20%E2%82%B950%20ke%20dono%20differences%20dekho.%20Free%20hai%2C%20login%20nahi%20chahiye.%20https%3A%2F%2Fjournal-check-inr.ksc-accounts-4903.chatgpt.site) · [Share on LinkedIn](https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fjournal-check-inr.ksc-accounts-4903.chatgpt.site)
+[Share the sample on WhatsApp](https://wa.me/?text=Can%20you%20spot%20the%20%E2%82%B950%20difference%3F%20Try%20Journal%20Check%20with%20sample%20data%20https%3A%2F%2Fjournal-check-inr.ksc-accounts-4903.chatgpt.site%2Ftry.html) · [Share on LinkedIn](https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fjournal-check-inr.ksc-accounts-4903.chatgpt.site%2Ftry.html)
 
 Apache-2.0 · See LICENSE.
