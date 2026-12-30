@@ -3,49 +3,48 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Convert Excel to Tally XML for Journal vouchers. Free INR journal voucher checker. Paste Excel rows or open a CSV, find debit and credit mismatches and export a report. Works in your browser.">
 <title>Excel to Tally XML Converter | Journal Check</title>
-<style>
-*{box-sizing:border-box}body{margin:auto;background:#f3f6f5;color:#152f36;font:15px/1.5 system-ui,sans-serif}header,main,footer{width:min(1100px,92%);margin:auto}
-header,nav,.bar,footer,.actions,.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header,footer,.bar{justify-content:space-between}header{padding:22px 0;border-bottom:1px solid #d7e1de}.brand{font-weight:750;font-size:19px;letter-spacing:-.6px;gap:9px}
-a,summary{color:#036b5b;text-underline-offset:4px;cursor:pointer;font-weight:600}
-h1{font-size:clamp(30px,4vw,46px);letter-spacing:-.05em;line-height:1.1;margin:34px 0 8px}p{margin:5px 0;color:#4e6468}h2{margin:0;font-size:19px;letter-spacing:-.5px}
-.grid{display:grid;grid-template-columns:1.17fr 1fr;gap:20px;margin:25px 0 18px}
-section,details{min-width:0;background:white;border:1px solid #d8e4df;border-radius:16px;padding:22px;box-shadow:0 3px 6px #10352d04}
-button{font:inherit;font-weight:630;padding:9px 14px;border:1px solid #c9dad6;border-radius:8px;background:white;color:#12554f;cursor:pointer}button:hover{background:#effaf6}button.primary{background:#006a59;color:white;border-color:#006a59}button.primary:hover{background:#00483e}
-.link{border:0;background:transparent;text-decoration:underline;text-underline-offset:4px;padding:6px 2px}
-textarea{display:block;width:100%;margin:9px 0 15px;padding:14px;background:#f9fbfa;color:#173238;resize:vertical;border:1px solid #c4d5d0;border-radius:9px;font:14px/1.9 monospace;white-space:pre;tab-size:11;min-height:160px}
-label{display:block;font-size:13px;color:#47635f;margin-top:16px;font-weight:600}small,footer{color:#486561;font-size:13px}
-#empty{text-align:center;padding:40px 5px}#empty svg{display:block;margin:0 auto 18px}#empty p{max-width:315px;margin:7px auto 12px}
-#summary{color:#075c4f;background:#e2f5eb;padding:12px;border-radius:9px;margin:15px 0;font-weight:600}#summary.warn{background:#fff1d9;color:#813d10}
-#list{max-height:340px;overflow:auto}table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;width:100%;text-align:right}td,th{padding:10px 5px;border-bottom:1px solid #e0eae7;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{position:sticky;top:0;background:#f2f7f5}td:last-child{color:#006a59;font-weight:650}tr.bad td:last-child,#notes{color:#93431f}#notes{white-space:pre-line;max-height:155px;overflow:auto;font-size:14px}details{padding:15px 20px}details p{margin:12px 0}footer{padding:22px 0}.actions{gap:10px}#copy{font-size:14px}#export{margin-top:12px}
-@media(max-width:850px){.grid{grid-template-columns:1fr}section{padding:16px}header{padding:15px 0}nav{font-size:14px}#empty{padding:18px 0}h1{margin-top:24px}}
-#converter{margin:0 0 16px}#converter .actions{margin:9px 0}#day{font:inherit;padding:10px;border:1px solid #b5cbc4;border-radius:8px;color:#173238}#message{color:#93431f;font-weight:600}#message.ok{color:#006a59}#daylabel[hidden]{display:none}
-</style><link rel="canonical" href="https://journal-check-inr.ksc-accounts-4903.chatgpt.site/">
+<link rel="stylesheet" href="studio.css"><link rel="canonical" href="https://journal-check-inr.ksc-accounts-4903.chatgpt.site/">
 <meta property="og:title" content="Excel to Tally Journal XML · Free demo">
 <meta property="og:description" content="Check debit and credit, then download XML for Journal vouchers. Includes an Excel template and Hindi instructions.">
 <meta property="og:url" content="https://journal-check-inr.ksc-accounts-4903.chatgpt.site/"><meta property="og:type" content="website">
 </head>
-<body><header><div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#006a59"/><path d="M9 10H26M9 17H17M9 24H13M18 23l3 3 7-9" fill="none" stroke="white" stroke-linecap="round" stroke-width="2.5"/></svg>Journal Check</div>
-<nav><a href="journal-template.xlsx" download>Excel template</a><a href="sample.csv" download>Sample CSV</a><a href="https://github.com/khuranasunny719-sys/journal-check" target="_blank" rel="noopener noreferrer">GitHub ↗</a><button id="copy">Copy link</button></nav></header>
-<main><h1>Excel to Tally XML</h1><p>Check debit and credit, then export balanced Journal vouchers. Your entries stay in this browser.</p>
-<div class="grid"><section><div class="bar"><h2>Journal entries</h2><button class="link" id="demo">Try error sample</button></div>
-<label for="data">Paste Voucher / Ledger / Debit / Credit or open the template</label>
-<textarea id="data" rows="7" autocomplete="off" spellcheck="false" placeholder="V01    Cash      500&#10;V01    Sales              500"></textarea>
-<div class="actions"><button class="primary" id="check">Check entries</button><button id="open">Open Excel / CSV</button><input hidden type="file" accept=".xlsx,.csv,.tsv,.txt" id="file"><button id="clear" class="link">Clear</button></div>
-<p><small>Use one ID per transaction. Blank or zero on the unused side.</small></p></section>
-<section><div class="bar"><h2>Voucher report</h2><small>INR (₹)</small></div>
-<div id="empty"><svg width="108" height="80" viewBox="0 0 108 80" aria-hidden="true"><rect x="11" y="9" width="86" height="62" rx="10" fill="#e0f4eb"/><path d="M22 26H86M22 40H55M22 54H49M40 19V61" stroke="#5a978b" stroke-width="2"/><circle cx="80" cy="55" r="19" fill="#006a59"/><path d="M71 55l6 6 12-13" fill="none" stroke="white" stroke-width="3"/></svg><b>Ready for your first check</b><p>Try the sample to see how two ₹50 differences can cancel out in the grand total.</p></div>
-<div id="summary" role="status" hidden></div><div id="notes"></div><div id="list"></div><button hidden id="export">Download report CSV</button></section></div>
-<section id="converter">
-<div class="bar"><h2>Tally Journal export <small>· Beta</small></h2><div class="actions"><a href="journal-template.xlsx" download>Excel template ↓</a><button id="example">Try balanced sample</button></div></div>
-<p>Use one sheet with headers. Without a Date column, choose one date for all vouchers.</p>
-<div class="actions"><label id="daylabel" style="margin:0">Voucher date <input type="date" id="day"></label><button class="primary" id="xml">Download Tally XML</button></div>
-<div id="message" role="status"></div>
-<small>Journal only · Match ledger names and numbering in Tally. Test in a backup company first. Reimporting can duplicate vouchers.</small>
-</section>
-<details><summary>Excel format &amp; Hindi guide</summary>
-<p><strong>Excel to Tally XML</strong> · Open a single-sheet .xlsx (up to 2 MB) with headers and plain values. Keep IDs as text and dates as Excel dates or DD/MM/YYYY. Remove formulas, hidden rows and merged cells. No GST, inventory, bill allocations or automatic posting.</p><p>Copy four columns including blank cells, or open a UTF-8 CSV up to 2 MB. With a header, columns can be reordered and Date and Narration are used for XML. Other extra columns are ignored. Use Voucher, Ledger, Debit and Credit. Quote amounts with commas in CSV. Use a unique voucher ID across dates and books.</p>
-<p lang="hi">Excel template डाउनलोड करें और उदाहरण की जगह अपनी एंट्री भरें। Open Excel / CSV से फ़ाइल चुनें। तारीख और सभी खाते जाँचकर Download Tally XML दबाएँ। पहले कंपनी की कॉपी में टेस्ट करें।</p><p lang="hi">Excel में वाउचर नंबर, खाते का नाम, डेबिट और क्रेडिट के चार कॉलम कॉपी करके यहाँ पेस्ट करें। फिर Check entries दबाएँ। Dr +₹50 का मतलब डेबिट ₹50 ज़्यादा है। Cr +₹50 का मतलब क्रेडिट ₹50 ज़्यादा है। अलग लेनदेन के लिए अलग वाउचर नंबर रखें।</p>
-<p>Row numbers count from the start of your input. Matching rows are flagged and counted. This checks arithmetic only. It cannot confirm the correct ledger or detect all duplicate transactions.</p>
-</details>
-<div class="bar" style="margin-top:20px"><b>Share the example only</b><nav><a href="https://wa.me/?text=Excel%20se%20Tally%20Journal%20XML%20banana%20hai%3F%20Is%20free%20demo%20mein%20%E2%82%B912%2C500%20ka%20sample%20try%20karo.%20Office%20data%20share%20mat%20karna.%20https%3A%2F%2Fjournal-check-inr.ksc-accounts-4903.chatgpt.site%2F%23demo" target="_blank" rel="noreferrer">WhatsApp ↗</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fjournal-check-inr.ksc-accounts-4903.chatgpt.site%2F%23demo" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="https://github.com/khuranasunny719-sys/journal-check/issues/new?template=tally.md" target="_blank" rel="noreferrer">Report a Tally test ↗</a></nav></div><footer><span>Free &amp; open source · No sign-up · No entries sent to a server</span><a href="https://github.com/khuranasunny719-sys/journal-check/issues/new?template=feedback.md" target="_blank" rel="noopener noreferrer">Give feedback on GitHub ↗</a></footer>
-</main><script src="check.js"></script><script src="workbook.js"></script><script src="tally.js"></script><script src="app.js"></script></body></html>
+<body>
+<aside><div class="brand"><svg viewBox="0 0 36 36" width="36"><rect rx="10" width="36" height="36" fill="#63e3bd"/><path d="M10 10h16M10 17h8m-8 7h4m4-1 4 4 6-10" fill="none" stroke="#102832" stroke-width="2.7" stroke-linecap="round"/></svg>Journal Check</div>
+<nav>
+<small>WORKSPACE</small>
+<button data-i="sheet" data-page="edit" class="active">Journal editor</button>
+<button data-i="list" data-page="review">Voucher report</button>
+<button data-i="code" data-page="xml">Tally export</button>
+<small>RESOURCES</small>
+<a data-i="download" href="journal-template.xlsx" download>Excel template</a>
+<button data-i="book" id="guide">Quick guide</button>
+<button data-i="share" id="share">Share demo</button>
+</nav>
+<div class="local"><strong data-i="shield">Local processing</strong>Entries stay on this device. Download your work before closing.</div>
+<a data-i="chat" target="_blank" rel="noreferrer" href="https://github.com/khuranasunny719-sys/journal-check/issues/new?template=tally.md">Send feedback ↗</a>
+</aside>
+<main>
+<header><span class="crumb">Workspace &nbsp; / &nbsp; <b id="page">Journal editor</b></span>
+<div class="row"><button id="new" data-i="plus">New journal</button><button id="import" class="primary" data-i="upload">Import Excel</button></div></header>
+<article>
+<div class="flex title"><div><h1 id="title">Journal entries</h1><div class="row"><span id="source">Sample journal</span><span id="size"></span></div></div>
+<div class="row"><button id="save" data-i="download">Save CSV</button><button class="primary" id="export" data-i="code">Export Tally XML</button></div></div>
+<div class="metrics">
+<div><div data-i="up">Total debit</div><b id="dr"></b></div>
+<div><div data-i="down">Total credit</div><b id="cr"></b></div>
+<div><div data-i="check">Balanced vouchers</div><b id="balanced"></b></div>
+<div><div data-i="flag">Needs review</div><b id="issues"></b></div>
+</div>
+<div id="notice" role="status"></div>
+<div class="panel">
+<div class="flex toolbar"><div class="tabs"><button id="all" class="selected">All entries</button><button id="only">Needs review <span id="badge"></span></button></div>
+<div class="row"><input id="search" aria-label="Search vouchers or ledgers" placeholder="Search voucher or ledger…"><button id="paste" data-i="paste">Paste Excel</button></div></div>
+<div class="scroll"><table id="grid"></table></div>
+<div class="flex bottom"><button id="add" data-i="plus">Add row</button><span id="range"></span><div class="row"><button id="prev">‹</button><button id="next">›</button></div></div>
+</div>
+<div class="flex footer"><span>INR · Journal vouchers only</span><a href="https://github.com/khuranasunny719-sys/journal-check" target="_blank" rel="noreferrer">Open source on GitHub ↗</a></div>
+</article></main>
+<dialog id="modal"><div class="flex"><h2 id="heading"></h2><button id="close" aria-label="Close">×</button></div><div id="body"></div><p id="error" role="alert"></p></dialog>
+<div id="drop">Drop Excel or CSV to preview</div>
+<script src="check.js"></script><script src="workbook.js"></script><script src="tally.js"></script><script src="app.js"></script>
+</body></html>
