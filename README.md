@@ -1,4 +1,17 @@
-# Journal Check
+# Journal Check · Excel to Tally XML
+
+**[Try a balanced Journal voucher](https://journal-check-inr.ksc-accounts-4903.chatgpt.site/#demo)** · [Excel template](journal-template.xlsx) · [Report a Tally test](https://github.com/khuranasunny719-sys/journal-check/issues/new?template=tally.md)
+
+### Journal XML beta
+
+1. Try the example or replace both template rows with your own values. Use one visible worksheet, headers, no merged cells or formulas. Use text IDs and exact ledger names. Limit each file to 2 MB, 20,000 rows and columns A–Z.
+2. Use one date per voucher (Excel date, YYYY-MM-DD or DD/MM/YYYY). Without a Date column select one date for the whole batch. Narration is optional. Keep IDs unique across books and dates.
+3. Review the totals and download Tally XML. Invalid dates, conflicting narrations, identical rows or unbalanced vouchers block conversion. XML uses Journal Create, not updates. Additional columns such as GST are not converted.
+4. First test in a separate copy with matching ledger masters and voucher numbering. Check voucher counts, dates, amounts and signs. Never import the same batch twice. Sample JV001 debits Rent Expense and credits Rent Payable ₹12,500 on 30 April 2026.
+
+This is an independent tool. XML structure follows [Tally’s import example](https://help.tallysolutions.com/article/DeveloperReference/integration-capabilities/case_study_1.htm). Actual TallyPrime import remains unverified. GST, inventory, cost centres, bill allocations and non-Journal vouchers are outside scope.
+
+**हिंदी** · Excel टेम्पलेट की दोनों उदाहरण पंक्तियाँ बदलें। तारीख और खाते के नाम जाँचें। पहले टेस्ट कंपनी में XML आयात करके वाउचर मिलाएँ।
 
 **[Check vouchers online](https://journal-check-inr.ksc-accounts-4903.chatgpt.site)** · [Example CSV](sample.csv) · [Send feedback](https://github.com/khuranasunny719-sys/journal-check/issues/new?template=feedback.md)
 
@@ -6,7 +19,7 @@ A free, browser-based debit and credit checker for INR journal entries. No accou
 
 ### Can a balanced total hide an error?
 
-Press **Try sample**. Both totals are ₹1,550, but two vouchers need attention.
+Press **Try error sample**. Both totals are ₹1,550, but two vouchers need attention.
 
 | Voucher | Debit | Credit | Result |
 |---|---:|---:|---|
@@ -18,8 +31,8 @@ Change 800 to 850 and 250 to 200. Press **Check entries** again. All three shoul
 
 ### Use your own format
 
-1. Copy four Excel columns in order (Voucher, Ledger, Debit, Credit), including empty cells. Or use **Open CSV** for a UTF-8 comma or tab separated file up to 2 MB. For an Excel workbook, paste cells or save a CSV first.
-2. With a header, columns may be rearranged. Extra columns are ignored. Supported names include Voucher No., Ledger Name, Dr and Cr. Use one physical line per entry. Quote fields with commas in CSV.
+1. Copy four Excel columns in order (Voucher, Ledger, Debit, Credit), including empty cells. Or use **Open CSV** for a UTF-8 comma or tab separated file up to 2 MB. You can also open a single-sheet .xlsx with headers.
+2. With a header, columns may be rearranged. Date and Narration are used in the XML. Other extra columns are ignored. Supported names include Voucher No., Ledger Name, Dr and Cr. Use one physical line per entry. Quote fields with commas in CSV.
 3. Enter one positive amount per row and leave the other side blank or zero. Indian and Western grouping and up to two decimal places are accepted. No negative amounts or totals rows.
 4. Resolve invalid rows first. Matching rows are warnings and remain counted. Export the full CSV for source row numbers. The screen shows the first 100 vouchers, mismatches first.
 
@@ -31,7 +44,7 @@ Excel से वाउचर नंबर, खाता, डेबिट और 
 
 ### Offline use and privacy
 
-[Download the source ZIP](https://github.com/khuranasunny719-sys/journal-check/archive/refs/heads/main.zip), extract and open index.html in a modern browser. Keep app.js and check.js beside it. The checker processes entries locally. Downloaded reports contain voucher IDs and amounts. Keep those reports private. The Copy link button shares only the tool URL.
+[Download the source ZIP](https://github.com/khuranasunny719-sys/journal-check/archive/refs/heads/main.zip), extract and open index.html in a modern browser. Keep app.js, tally.js, workbook.js and check.js beside it. The checker processes entries locally. Downloaded reports contain voucher IDs and amounts. Keep those reports private. The Copy link button shares only the tool URL.
 
 This is an arithmetic check. It cannot detect incorrect ledgers, missing transactions or every duplicate. It does not post to Tally.
 

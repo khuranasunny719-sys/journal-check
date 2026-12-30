@@ -27,7 +27,7 @@ function fields(line, sep) {
 }
 function analyze(text){
   const groups=new Map(), errors=[], seen=new Map(), duplicates=[]
-  let sep, order=[0,1,2,3], debit=0n,credit=0n
+  let dateCol=-1,noteCol=-1,sep, order=[0,1,2,3], debit=0n,credit=0n
   if(text.length>2000000) return {errors:['Use a smaller selection (max 2 million characters).']}
   const lines=text.replace(/^\uFEFF/,'').split(/\r\n?|\n/)
   for(let i=0;i<lines.length;i++){
@@ -42,7 +42,11 @@ function analyze(text){
       const names=parts.map(x=>x.toLowerCase().replace(/[ ._-]/g,''))
       const map=[['voucher','voucherid','voucherno','vouchernumber','vchno'],['ledger','ledgername','account','particulars'],['debit','dr','debitamount'],['credit','cr','creditamount']]
       const matches=map.map(keys=>names.reduce((a,x,k)=>keys.includes(x)?[...a,k]:a,[]))
-      if(matches.every(m=>m.length===1)){order=matches.map(m=>m[0]);order.width=parts.length;continue}
+      if(matches.every(m=>m.length===1)){order=matches.map(m=>m[0]);order.width=parts.length
+        dateCol=names.findIndex(x=>['date','voucherdate'].includes(x))
+        noteCol=names.indexOf('narration')
+        if(names.filter(x=>['date','voucherdate'].includes(x)).length>1 || names.filter(x=>x==='narration').length>1) return {errors:['Remove duplicate date or narration columns.']}
+        continue}
     }
     if(parts.length!==(order.width||4)){fail('Check column count. Quote amounts containing commas in CSV.');continue}
     const [id,ledger,d,c]=order.map(j=>parts[j])
@@ -53,14 +57,14 @@ function analyze(text){
     const key=JSON.stringify([id,ledger,String(dr),String(cr)])
     if(seen.has(key)) duplicates.push('Rows '+seen.get(key)+' and '+row+' match. Both counted.')
     else seen.set(key,row)
-    if(!groups.has(id))groups.set(id,{id,dr:0n,cr:0n,rows:[]})
+    if(!groups.has(id))groups.set(id,{id,dr:0n,cr:0n,rows:[],lines:[]})
     const g=groups.get(id)
-    g.rows.push(row);g.dr+=dr;g.cr+=cr;debit+=dr;credit+=cr
+    g.lines.push({ledger,dr,cr,date:parts[dateCol],note:parts[noteCol]});g.rows.push(row);g.dr+=dr;g.cr+=cr;debit+=dr;credit+=cr
   }
   if(!groups.size&&!errors.length)errors.push('Paste entries or choose a CSV first.')
   if(errors.length)return {errors}
   const items=Array.from(groups.values()).sort((a,b)=>Number(b.dr!==b.cr)-Number(a.dr!==a.cr))
-  return {errors,items,debit,credit,duplicates,bad:items.filter(x=>x.dr!==x.cr).length}
+  return {hasDates:dateCol>=0,errors,items,debit,credit,duplicates,bad:items.filter(x=>x.dr!==x.cr).length}
 }
 function difference(g){
   if(g.dr===g.cr)return 'Balanced'

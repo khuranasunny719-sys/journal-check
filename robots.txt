@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://journal-check-inr.ksc-accounts-4903.chatgpt.site/sitemap.xml

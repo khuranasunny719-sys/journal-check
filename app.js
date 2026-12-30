@@ -4,6 +4,8 @@ let result,revision=0
 function reset(){
   revision++
   result=null
+  el('message').textContent=''
+  el('daylabel').hidden=false
   summary.hidden=el('export').hidden=true
   el('empty').hidden=false
   el('notes').textContent=''
@@ -22,6 +24,7 @@ function run(){
   el('notes').textContent=notes.slice(0,100).join('\n')+(notes.length>100?'\nShowing first 100.':'')
   if(r.errors.length){status('Check input before reviewing totals',true);return}
   result=r
+  el('daylabel').hidden=r.hasDates
   status(r.bad+' of '+r.items.length+' out of balance · '+r.duplicates.length+' possible repeats',r.bad||r.duplicates.length)
   const table=document.createElement('table')
   const head=table.createTHead().insertRow()
@@ -54,15 +57,16 @@ el('file').onchange=async e=>{
   e.target.value=''
   if(!f)return
   reset()
-  if(f.size>2000000)return status('Choose a UTF-8 CSV under 2 MB.',true)
+  if(f.size>2000000)return status('Choose an Excel or CSV file under 2 MB.',true)
   const ticket=revision
   try{
-    const text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer())
+    const bytes=await f.arrayBuffer()
+    const text=/\.xlsx$/i.test(f.name)?await readWorkbook(bytes):new TextDecoder('utf-8',{fatal:true}).decode(bytes)
     if(ticket!==revision)return
     if(input.value.trim()&&!confirm('Replace current entries with the selected file?'))return
     input.value=text
     run()
-  }catch{if(ticket===revision)status('Cannot read file. Save as CSV UTF-8 or paste from Excel.',true)}
+  }catch(err){if(ticket===revision)status('Cannot read file. '+err.message+' Try the Excel template or paste values.',true)}
 }
 el('export').onclick=()=>{
   if(!result)return
@@ -77,3 +81,26 @@ el('copy').onclick=async()=>{
     setTimeout(()=>el('copy').textContent='Copy link',2000)
   }catch{prompt('Copy this link',link)}
 }
+el('example').onclick=()=>{
+  if(input.value.trim()&&!confirm('Replace current entries with the balanced example?'))return
+  input.value='Voucher,Ledger,Debit,Credit,Date,Narration\nJV001,Rent Expense,12500,,2026-04-30,April rent\nJV001,Rent Payable,,12500,2026-04-30,April rent'
+  run()
+}
+el('day').oninput=()=>{el('message').textContent=''}
+el('xml').onclick=()=>{
+  run()
+  const msg=el('message')
+  msg.className=''
+  if(!result){msg.textContent='Check the voucher report for input errors.';return}
+  try{
+    const xml=tallyXML(result,el('day').value)
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([xml],{type:'application/xml;charset=utf-8'}))
+    a.download='tally-journals.xml';a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),15000)
+    msg.className='ok'
+    msg.textContent=result.items.length+' Journal voucher(s) prepared. Verify in a test company before using live books.'
+  }catch(err){msg.textContent=err.message}
+}
+// Shared demos load only the built-in example. Never include workbook data in a link.
+if(location.hash==='#demo') el('example').click()
