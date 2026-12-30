@@ -1,0 +1,7 @@
+Voucher,Ledger,Debit,Credit
+V01,Cash,500,
+V01,Sales,,500
+V02,Rent,850,
+V02,Bank,,800
+V03,Bank,200,
+V03,Customer,,250
