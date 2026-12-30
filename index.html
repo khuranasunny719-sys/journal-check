@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Journal Check</title>
+<style>
+body{background:#eff4f3;color:#15353d;font:16px/1.55 system-ui;margin:6vh auto;padding:0 5%;max-width:850px}
+main{background:white;padding:5%;border:1px solid #cfddda;border-radius:18px}
+h1{letter-spacing:-1.5px;font-size:38px;margin:5px 0}small{font-weight:700;color:#006958;letter-spacing:2px}
+textarea{width:100%;box-sizing:border-box;padding:14px;border:1px solid #95afa9;border-radius:8px;font:15px/1.7 monospace;tab-size:14;white-space:pre;overflow:auto}
+button{font:inherit;font-weight:600;padding:10px 18px;border:0;background:#006958;color:white;border-radius:8px;cursor:pointer;margin:9px 4px 0 0}
+button+button{background:#e6efed;color:#17473d}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;border-left:4px solid #d89132;padding-left:16px}
+</style>
+<main><small>OFFLINE &nbsp; / &nbsp; INR</small><h1>Journal Check</h1>
+<p>Copy four columns from Excel in this order. Use a unique voucher ID for each transaction. Leave the unused amount blank or zero.</p>
+<label for="data"><b>Voucher &nbsp; · &nbsp; Ledger &nbsp; · &nbsp; Debit &nbsp; · &nbsp; Credit</b></label>
+<textarea id="data" rows="8" spellcheck="false" placeholder="Paste Excel cells here"></textarea>
+<button id="check">Check entries</button><button id="demo">Try sample</button><button id="clear">Clear</button>
+<pre id="result" aria-live="polite"></pre>
+No uploads. Checks arithmetic only. Use plain amounts such as 1250.50.</main>
+<script src="check.js"></script>
+<script>
+const data=document.querySelector('#data'), result=document.querySelector('#result')
+function run(){result.textContent=inspectRows(data.value)}
+document.querySelector('#check').onclick=run
+document.querySelector('#demo').onclick=()=>{
+ data.value='Voucher\tLedger\tDebit\tCredit\nV01\tCash\t500\t\nV01\tSales\t\t500\nV02\tRent\t850\t\nV02\tBank\t\t800'
+ run()
+}
+data.oninput=()=>result.textContent=''
+document.querySelector('#clear').onclick=()=>{data.value='';data.oninput();data.focus()}
+</script></html>
